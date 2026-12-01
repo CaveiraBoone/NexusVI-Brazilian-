@@ -38,8 +38,9 @@ const STAGING_KEPT: usize = 8;
 /// How many are kept now.
 static SPARES: AtomicUsize = AtomicUsize::new(SPARE);
 
-/// Sets how many empty blocks stay, by the card's memory (budget and use):
-/// [`SPARE_KEPT`] below 85 % ([`crate::host::keep_freed`]), else [`SPARE`].
+/// Sets how many empty blocks stay, by the card's memory (budget and use):/// Up to [`SPARE_KEPT`] below 85 % ([`crate::host::keep_freed`]), else [`SPARE`].
+/// On cards with an 8 GiB or smaller budget, idle blocks use at most one eighth
+/// of that budget, leaving room for memory still in use.
 /// Asked once a second.
 pub(crate) fn room(memory: Option<[u64; 4]>) {
     if !crate::residency::on() {
@@ -783,9 +784,13 @@ mod tests {
 
     #[test]
     fn empty_blocks_stay_while_the_card_has_room() {
-        assert_eq!(spares(Some([100, 84, 0, 0]), true), SPARE_KEPT);
-        assert_eq!(spares(Some([100, 85, 0, 0]), true), SPARE);
-        assert_eq!(spares(Some([100, 10, 0, 0]), false), SPARE);
+        assert_eq!(spares(Some([16 << 30, 12 << 30, 0, 0]), true), SPARE_KEPT);
+        assert_eq!(spares(Some([8 << 30, 4 << 30, 0, 0]), true), 16);
+        assert_eq!(spares(Some([7 << 30, 4 << 30, 0, 0]), true), 14);
+        assert_eq!(spares(Some([1 << 30, 0, 0, 0]), true), SPARE);
+        assert_eq!(spares(Some([0, 0, 0, 0]), true), SPARE);
+        assert_eq!(spares(Some([7 << 30, 6 << 30, 0, 0]), true), SPARE);
+        assert_eq!(spares(Some([8 << 30, 4 << 30, 0, 0]), false), SPARE);
         assert_eq!(spares(None, true), SPARE);
     }
 
