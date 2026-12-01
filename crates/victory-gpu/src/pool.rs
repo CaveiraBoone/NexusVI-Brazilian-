@@ -37,8 +37,8 @@ const SPARE_KEPT: usize = 64;
 const STAGING_KEPT: usize = 8;
 /// How many are kept now.
 static SPARES: AtomicUsize = AtomicUsize::new(SPARE);
-
-/// Sets how many empty blocks stay, by the card's memory (budget and use):/// Up to [`SPARE_KEPT`] below 85 % ([`crate::host::keep_freed`]), else [`SPARE`].
+/// Sets how many empty blocks stay, by the card's memory (budget and use):
+/// Up to [`SPARE_KEPT`] below 85 % ([`crate::host::keep_freed`]), else [`SPARE`].
 /// On cards with an 8 GiB or smaller budget, idle blocks use at most one eighth
 /// of that budget, leaving room for memory still in use.
 /// Asked once a second.
@@ -71,7 +71,13 @@ pub(crate) fn room(memory: Option<[u64; 4]>) {
 
 fn spares(memory: Option<[u64; 4]>, keep: bool) -> usize {
     match memory {
-        Some([budget, used, ..]) if keep && budget > 0 && u128::from(used) * 100 < u128::from(budget) * 85 => if budget <= 8 << 30 { SPARE_KEPT.min((budget / (BLOCK * 8)).max(SPARE as u64) as usize) } else { SPARE_KEPT },
+        Some([budget, used, ..]) if keep && budget > 0 && u128::from(used) * 100 < u128::from(budget) * 85 => {
+            if budget <= 8 << 30 {
+                SPARE_KEPT.min((budget / (BLOCK * 8)).max(SPARE as u64) as usize)
+            } else {
+                SPARE_KEPT
+            }
+        },
         _ => SPARE,
     }
 }
