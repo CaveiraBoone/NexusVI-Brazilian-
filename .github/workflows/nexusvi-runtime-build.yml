@@ -1,0 +1,40 @@
+name: NexusVI runtime diagnostic build
+
+on:
+  push:
+    branches: [nexusvi/foundation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-diagnostics:
+    name: Build Windows runtime (diagnostics)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Build runtime without game files
+        run: cargo build --locked --profile diag -p victory --features diagnostics
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          if (-not (Test-Path -LiteralPath 'target/diag/victory.exe')) {
+            throw 'Expected target/diag/victory.exe was not produced.'
+          }
+          Get-FileHash -Algorithm SHA256 -LiteralPath 'target/diag/victory.exe'
+      - name: Upload diagnostic executable and source notices
+        uses: actions/upload-artifact@v4
+        with:
+          name: victory-diagnostics-windows
+          path: |
+            target/diag/victory.exe
+            victory.example.toml
+            README.md
+            LICENSE
+          if-no-files-found: error
+          retention-days: 7

@@ -1,3 +1,43 @@
+# NexusVI — Brazilian compatibility research
+
+NexusVI is an independent GPL-3.0-or-later development fork of
+[VIctory-Belobug-AMD](https://github.com/Belobug/VIctory-Belobug-AMD).
+Our work focuses on reproducible compatibility research, cross-vendor testing,
+stability and performance evaluation using synthetic workloads and authorized software.
+
+- [Development charter and provenance](docs/nexusvi-development.md)
+- [Independent evidence matrix and reproduction commands](docs/nexusvi-evidence-matrix.md)
+- [Windows/Linux Vulkan reproduction guide](docs/nexusvi-vulkan-pc.md): original synthetic shader only; physical GPU execution pending.
+- [Independent Vulkan compute candidate](scripts/nexusvi_vk_compute.cpp) and [original GLSL](scripts/nexusvi_vk_compute.comp): host fixture passed locally, native Vulkan execution pending.
+- Independent native controls: [OpenGL shaders and compute](scripts/nexusvi_gl_pipeline.py), [Vulkan discovery](scripts/nexusvi_vulkan_probe.py), [texture and buffer transfer suite](scripts/nexusvi_gl_transfers.py), [depth/blend/resize tests](scripts/nexusvi_gl_framebuffer.py), [program binary roundtrip](scripts/nexusvi_gl_cache.py). Software OpenGL validation passed locally; Vulkan instance creation was unavailable locally. No physical GPU or commercial title compatibility is established.
+- Original base: Belobug's `a-publier` revision `4eb6cfdf`.
+- The earlier [XCL-based NexusVI](https://github.com/Rogeriomatador/NexusVI) is
+  a separate GPL-2.0-only project. Its source is not incorporated here.
+- No proprietary game data, leaked material or circumvention tools are part of
+  the NexusVI contribution. Preserve upstream copyright and attribution.
+
+## NexusVI Brazil — credits
+
+- **[Rogeriomatador](https://github.com/Rogeriomatador)** — NexusVI Brazil
+  project owner, direction, testing coordination and contributions.
+- **ChatGPT (OpenAI)** — AI-assisted development, code review and documentation
+  of the independent NexusVI tools.
+- **[Belobug](https://github.com/Belobug)**, **[Marvisak](https://github.com/Marvisak)**
+  and the original VIctory contributors — upstream foundation. The original
+  README and full upstream credits are preserved below; their reported
+  measurements are not our own.
+
+Our additions are independent synthetic measurement and validation tools,
+not a claim of authorship of the inherited runtime. GPL-3.0-or-later applies
+to our contributions; original notices and exceptions remain unchanged.
+
+**Validation status:** the inherited results below are upstream reports, not
+NexusVI measurements. No independent hardware performance claim is made yet.
+
+---
+
+## Original upstream README (preserved)
+
 # VIctory on an RX 7900 XTX
 
 A fork of [VIctory](https://github.com/Marvisak/VIctory), a compatibility layer

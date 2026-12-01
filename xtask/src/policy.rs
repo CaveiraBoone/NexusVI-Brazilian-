@@ -17,6 +17,7 @@ const MAX_ENCODED_RUN: usize = 512;
 const ALLOWED_EXTENSIONS: &[&str] = &[
     "rs", "toml", "md", "txt", "lock", "yml", "yaml", "json", "hlsl", "hlsli", "ps1", "cmd", "sh",
 ];
+const NEXUSVI_SCRIPT_EXTENSIONS: &[&str] = &["html", "js", "py", "comp", "cpp", "hpp"];
 const ALLOWED_NAMES: &[&str] = &[
     ".gitignore",
     ".gitattributes",
@@ -148,10 +149,21 @@ pub fn check(path: &str, content: &[u8]) -> Vec<String> {
     let mut problems = Vec::new();
     let name = path.rsplit('/').next().unwrap_or(path);
     let ext = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase());
+    // Additional independent controls are confined to our scripts namespace.
+    let nexusvi_script = path.starts_with("scripts/nexusvi_")
+        || matches!(
+            path,
+            "scripts/NexusVI-Graphics-Control.html"
+                | "scripts/NexusVI-Graphics-Control-V2.html"
+        );
     let allowed = ALLOWED_NAMES.contains(&name)
         || ext
             .as_deref()
-            .is_some_and(|e| ALLOWED_EXTENSIONS.contains(&e));
+            .is_some_and(|e| ALLOWED_EXTENSIONS.contains(&e))
+        || (nexusvi_script
+            && ext
+                .as_deref()
+                .is_some_and(|e| NEXUSVI_SCRIPT_EXTENSIONS.contains(&e)));
     if !allowed {
         problems.push("file type not on the allowlist".to_owned());
     }
@@ -236,6 +248,8 @@ mod tests {
         assert!(check("crates/x/src/lib.rs", b"fn main() {}\n").is_empty());
         assert!(check(".gitignore", b"/target/\n").is_empty());
         assert!(check(".githooks/pre-commit", b"#!/bin/sh\n").is_empty());
+        assert!(check("scripts/nexusvi_gl_pipeline.py", b"print(1)\n").is_empty());
+        assert!(check("scripts/NexusVI-Graphics-Control.html", b"<!doctype html>\n").is_empty());
     }
 
     #[test]
@@ -244,6 +258,10 @@ mod tests {
         assert!(
             !check("notes.txt", b"MZ\x90\0").is_empty(),
             "magic wins over extension"
+        );
+        assert!(
+            !check("assets/title.py", b"print(1)\n").is_empty(),
+            "new source types stay confined to independent scripts"
         );
         assert!(
             !check("data.bin", b"hello").is_empty(),
