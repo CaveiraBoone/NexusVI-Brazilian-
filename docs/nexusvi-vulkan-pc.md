@@ -17,4 +17,4 @@ Success requires both original and optimized modules on the same reported device
 References: https://vulkan.lunarg.com/doc/view/latest/windows/getting_started.html ; https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceType.html .
 
 ## Review status
-Python schema self-test: two synthetic positive fixtures and 17 rejected invalid fixtures, passed locally. Python compilation passed. Real collection stopped at missing glslangValidator locally. Native C++ changes, SDK build and execution on Windows/Linux Vulkan remain unverified until actually run. Existing OpenGL five-record baseline passed again on llvmpipe. This guide is a reproduction candidate, not a claim of readiness.
+On Windows x64 with Vulkan SDK 1.4.363.1 and LLVM-MinGW, both shader modules completed 120 dispatches each, checked 493,560 values each and reported zero validation errors on the driver-reported NVIDIA RTX 5060. See [the recorded result](nexusvi-rtx5060-compute.json). The schema self-test accepted two valid samples and rejected 17 invalid ones. Gameplay and window switching require separate tests.
