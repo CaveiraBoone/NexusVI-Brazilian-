@@ -28,3 +28,14 @@ py scripts/nexusvi_vk_window_restore.py --sdk $env:VULKAN_SDK --output-dir "$env
 ```
 
 The test observes the minimized state through Win32 and counts successful Vulkan presentation calls after restoration. It waits for the cube to exit normally and checks all 900 presentations. The JSON includes foreground observations for each cycle. Raw API calls and diagnostics are retained in the output directory. This exercises the SDK cube and desktop presentation path; the title lifecycle unit test separately checks that minimize and restore system commands reach the title window procedure.
+
+## Native DirectX 12 comparison
+
+The separate Windows fixture `scripts/nexusvi_d3d12_window_restore.cpp` uses a hardware D3D12 adapter, a direct queue, and a two-buffer flip-discard swap chain. It clears and presents 30 frames initially and 30 after each of three observed minimize/restore cycles. Every presentation must return S_OK and every submitted frame must signal its fence within three seconds. Exit status zero also requires a healthy device at completion. This is a presentation and synchronization control, not a frame-rate benchmark.
+
+For example, from PowerShell with LLVM-MinGW on PATH:
+
+```powershell
+x86_64-w64-mingw32-clang++ -std=c++17 -O2 -static scripts/nexusvi_d3d12_window_restore.cpp -o "$env:TEMP\nexusvi-dxgi-restore.exe" -ld3d12 -ldxgi -luser32
+if ($LASTEXITCODE -eq 0) { & "$env:TEMP\nexusvi-dxgi-restore.exe" }
+```
