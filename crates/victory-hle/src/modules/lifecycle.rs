@@ -643,10 +643,11 @@ mod tests {
             command(wm::SC_KEYMENU, b' '); // Alt+Space
             command(wm::SC_KEYMENU | 1, 0); // the low bits are the system's
             command(wm::SC_MINIMIZE, 0);
+            command(wm::SC_RESTORE, 0);
             wm::SetPropW(hwnd, TITLE_PROC, title);
             wm::DestroyWindow(hwnd);
         }
         let seen = COMMANDS.with(|c| c.borrow().clone());
-        assert_eq!(seen, [wm::SC_MINIMIZE as usize]);
+        assert_eq!(seen, [wm::SC_MINIMIZE as usize, wm::SC_RESTORE as usize]);
     }
 }
