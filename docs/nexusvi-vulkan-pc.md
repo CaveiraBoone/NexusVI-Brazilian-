@@ -3,7 +3,7 @@
 This is an original compute fixture, not an Xbox compatibility test or commercial game benchmark. Never use proprietary or leaked files. No automatic downloads, installation, telemetry or uploading. The runner uses the known repository shader and an isolated temporary build directory.
 
 ## Windows x64
-Install official GPU drivers, Python 3.10+, Visual Studio Build Tools with Desktop development with C++, and the LunarG Vulkan SDK with validation layers and command-line SPIR-V tools. Open x64 Native Tools Command Prompt for VS. Clone or obtain only the independently authored fixture files if the inherited repository is not appropriate to redistribute. Run from the checkout:
+Install official GPU drivers, Python 3.10+, Visual Studio Build Tools with Desktop development with C++, and the LunarG Vulkan SDK with validation layers and command-line SPIR-V tools. Open x64 Native Tools Command Prompt for VS. Alternatively, on x64 Windows put LLVM-MinGW's x86_64-w64-mingw32-clang++ on PATH to build this standalone control without Visual Studio. Clone or obtain only the independently authored fixture files if the inherited repository is not appropriate to redistribute. Run from the checkout:
 
 ```
 python scripts/nexusvi_vk_runner.py --self-test
@@ -17,4 +17,4 @@ Success requires both original and optimized modules on the same reported device
 References: https://vulkan.lunarg.com/doc/view/latest/windows/getting_started.html ; https://docs.vulkan.org/refpages/latest/refpages/source/VkPhysicalDeviceType.html .
 
 ## Review status
-Python schema self-test: two synthetic positive fixtures and 17 rejected invalid fixtures, passed locally. Python compilation passed. Real collection stopped at missing glslangValidator locally. Native C++ changes, SDK build and execution on Windows/Linux Vulkan remain unverified until actually run. Existing OpenGL five-record baseline passed again on llvmpipe. This guide is a reproduction candidate, not a claim of readiness.
+On Windows x64 with Vulkan SDK 1.4.363.1 and LLVM-MinGW, both shader modules completed 120 dispatches each, checked 493,560 values each and reported zero validation errors on the driver-reported NVIDIA RTX 5060. See [the recorded result](nexusvi-rtx5060-compute.json). The schema self-test accepted two valid samples and rejected 17 invalid ones. Gameplay and window switching require separate tests.

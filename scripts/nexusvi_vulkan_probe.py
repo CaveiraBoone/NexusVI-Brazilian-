@@ -6,6 +6,11 @@ import sys
 
 P, U, I = C.c_void_p, C.c_uint32, C.c_int32
 
+class ApplicationInfo(C.Structure):
+    _fields_ = [('sType', I), ('pNext', P), ('pApplicationName', C.c_char_p),
+                ('applicationVersion', U), ('pEngineName', C.c_char_p),
+                ('engineVersion', U), ('apiVersion', U)]
+
 class InstanceInfo(C.Structure):
     _fields_ = [('sType', I), ('pNext', P), ('flags', U), ('pApplicationInfo', P),
                 ('enabledLayerCount', U), ('ppEnabledLayerNames', P),
@@ -15,11 +20,13 @@ def bind(lib, name, result, *args):
     f = getattr(lib, name); f.restype = result; f.argtypes = args; return f
 
 def probe():
-    lib = C.CDLL('libvulkan.so.1')
+    lib = C.WinDLL('vulkan-1.dll', winmode=0x800) if sys.platform == 'win32' else C.CDLL('libvulkan.so.1')
     create = bind(lib, 'vkCreateInstance', I, P, P, P)
     destroy = bind(lib, 'vkDestroyInstance', None, P, P)
     enumerate_ = bind(lib, 'vkEnumeratePhysicalDevices', I, P, P, P)
+    app = ApplicationInfo(pApplicationName=b'NexusVI probe', apiVersion=1 << 22)
     info = InstanceInfo(); info.sType = 1
+    info.pApplicationInfo = C.cast(C.pointer(app), P)
     instance = P(); rc = create(C.byref(info), None, C.byref(instance))
     result = {'scope':'independent_vulkan_discovery','instance_result':rc,'device_count':None,'physical_gpu_verified':False,'workload_executed':False}
     if rc != 0:
