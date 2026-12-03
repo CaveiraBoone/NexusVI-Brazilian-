@@ -37,9 +37,10 @@ const SPARE_KEPT: usize = 64;
 const STAGING_KEPT: usize = 8;
 /// How many are kept now.
 static SPARES: AtomicUsize = AtomicUsize::new(SPARE);
-
 /// Sets how many empty blocks stay, by the card's memory (budget and use):
-/// [`SPARE_KEPT`] below 85 % ([`crate::host::keep_freed`]), else [`SPARE`].
+/// Up to [`SPARE_KEPT`] below 85 % ([`crate::host::keep_freed`]), else [`SPARE`].
+/// Scale the idle-block limit with one eighth of the reported budget,
+/// bounded by the usual minimum and maximum number of spare blocks.
 /// Asked once a second.
 pub(crate) fn room(memory: Option<[u64; 4]>) {
     if !crate::residency::on() {
@@ -70,7 +71,9 @@ pub(crate) fn room(memory: Option<[u64; 4]>) {
 
 fn spares(memory: Option<[u64; 4]>, keep: bool) -> usize {
     match memory {
-        Some([budget, used, ..]) if keep && u128::from(used) * 100 < u128::from(budget) * 85 => SPARE_KEPT,
+        Some([budget, used, ..]) if keep && budget > 0 && u128::from(used) * 100 < u128::from(budget) * 85 => {
+            (budget / (BLOCK * 8)).clamp(SPARE as u64, SPARE_KEPT as u64) as usize
+        },
         _ => SPARE,
     }
 }
@@ -783,9 +786,17 @@ mod tests {
 
     #[test]
     fn empty_blocks_stay_while_the_card_has_room() {
-        assert_eq!(spares(Some([100, 84, 0, 0]), true), SPARE_KEPT);
-        assert_eq!(spares(Some([100, 85, 0, 0]), true), SPARE);
-        assert_eq!(spares(Some([100, 10, 0, 0]), false), SPARE);
+        assert_eq!(spares(Some([16 << 30, 12 << 30, 0, 0]), true), 32);
+        for (budget, limit) in [((8 << 30) - 1, 15), ((8 << 30) + 1, 16), (32 << 30, 64), (u64::MAX, 64)] {
+            assert_eq!(spares(Some([budget, 0, 0, 0]), true), limit);
+        }
+        assert_eq!(spares(Some([100 << 30, 85 << 30, 0, 0]), true), SPARE);
+        assert_eq!(spares(Some([8 << 30, 4 << 30, 0, 0]), true), 16);
+        assert_eq!(spares(Some([7 << 30, 4 << 30, 0, 0]), true), 14);
+        assert_eq!(spares(Some([1 << 30, 0, 0, 0]), true), SPARE);
+        assert_eq!(spares(Some([0, 0, 0, 0]), true), SPARE);
+        assert_eq!(spares(Some([7 << 30, 6 << 30, 0, 0]), true), SPARE);
+        assert_eq!(spares(Some([8 << 30, 4 << 30, 0, 0]), false), SPARE);
         assert_eq!(spares(None, true), SPARE);
     }
 
