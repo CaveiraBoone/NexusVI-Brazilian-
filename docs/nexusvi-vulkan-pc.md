@@ -18,3 +18,13 @@ References: https://vulkan.lunarg.com/doc/view/latest/windows/getting_started.ht
 
 ## Review status
 Python schema self-test: two synthetic positive fixtures and 17 rejected invalid fixtures, passed locally. Python compilation passed. Real collection stopped at missing glslangValidator locally. Native C++ changes, SDK build and execution on Windows/Linux Vulkan remain unverified until actually run. Existing OpenGL five-record baseline passed again on llvmpipe. This guide is a reproduction candidate, not a claim of readiness.
+
+## Windows minimize and restore
+
+On an interactive Windows desktop with the LunarG SDK, run the following from the checkout. Supply a new output directory for each run. The SDK cube opens in a visible window and is minimized and restored three times.
+
+```powershell
+py scripts/nexusvi_vk_window_restore.py --sdk $env:VULKAN_SDK --output-dir "$env:TEMP\nexusvi-window-test-1"
+```
+
+The test observes the minimized state through Win32 and counts successful Vulkan presentation calls after restoration. It waits for the cube to exit normally and checks all 900 presentations. The JSON includes foreground observations for each cycle. Raw API calls and diagnostics are retained in the output directory. This exercises the SDK cube and desktop presentation path; the title lifecycle unit test separately checks that minimize and restore system commands reach the title window procedure.
