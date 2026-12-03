@@ -68,7 +68,7 @@ def collect(mode):
     if os.name == 'nt':
         if not os.environ.get('VULKAN_SDK'): raise RuntimeError('VULKAN_SDK missing')
         sdk = Path(os.environ['VULKAN_SDK'])
-        compiler = tool('cl')
+        compiler = shutil.which('cl') or tool('x86_64-w64-mingw32-clang++')
     else:
         compiler = tool('c++')
     compiler_shader, validator, optimizer = map(tool, ('glslangValidator', 'spirv-val', 'spirv-opt'))
@@ -80,8 +80,11 @@ def collect(mode):
         execute([validator, '--target-env', 'vulkan1.0', original], work)
         execute([optimizer, '--target-env=vulkan1.0', '-O', original, '-o', optimized], work)
         execute([validator, '--target-env', 'vulkan1.0', optimized], work)
-        if sdk is not None:
+        if sdk is not None and Path(compiler).stem.lower() == 'cl':
             execute([compiler, '/nologo', '/std:c++17', '/EHsc', '/O2', '/I'+str(sdk/'Include'), ROOT/FILES[0], '/Fe:'+str(exe), '/link', str(sdk/'Lib'/'vulkan-1.lib')], work, 120)
+        elif sdk is not None:
+            execute([compiler, '-std=c++17', '-O2', '-static', '-I', sdk/'Include',
+                     ROOT/FILES[0], sdk/'Lib'/'vulkan-1.lib', '-o', exe], work, 120)
         else:
             execute([compiler, '-std=c++17', '-Wall', '-Wextra', '-Werror', '-O2', ROOT/FILES[0], '-lvulkan', '-o', exe], work, 120)
         rows = [json.loads(execute([exe, spv, mode], work)) for spv in (original, optimized)]

@@ -3,7 +3,7 @@
 This is an original compute fixture, not an Xbox compatibility test or commercial game benchmark. Never use proprietary or leaked files. No automatic downloads, installation, telemetry or uploading. The runner uses the known repository shader and an isolated temporary build directory.
 
 ## Windows x64
-Install official GPU drivers, Python 3.10+, Visual Studio Build Tools with Desktop development with C++, and the LunarG Vulkan SDK with validation layers and command-line SPIR-V tools. Open x64 Native Tools Command Prompt for VS. Clone or obtain only the independently authored fixture files if the inherited repository is not appropriate to redistribute. Run from the checkout:
+Install official GPU drivers, Python 3.10+, Visual Studio Build Tools with Desktop development with C++, and the LunarG Vulkan SDK with validation layers and command-line SPIR-V tools. Open x64 Native Tools Command Prompt for VS. Alternatively, on x64 Windows put LLVM-MinGW's x86_64-w64-mingw32-clang++ on PATH to build this standalone control without Visual Studio. Clone or obtain only the independently authored fixture files if the inherited repository is not appropriate to redistribute. Run from the checkout:
 
 ```
 python scripts/nexusvi_vk_runner.py --self-test
